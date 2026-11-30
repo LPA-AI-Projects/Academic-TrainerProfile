@@ -3,6 +3,8 @@ from pathlib import Path
 from docx import Document
 from pypdf import PdfReader
 
+from ..utils.text import strip_surrogates
+
 TEXT_EXTENSIONS = {".txt", ".md", ".rtf"}
 
 
@@ -12,7 +14,7 @@ def _read_pdf(path: Path) -> str:
     for page in reader.pages:
         text = page.extract_text() or ""
         pages.append(text.strip())
-    return "\n\n".join(pages).strip()
+    return strip_surrogates("\n\n".join(pages).strip())
 
 
 def _read_docx(path: Path) -> str:

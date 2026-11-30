@@ -7,6 +7,7 @@ from openai import OpenAI
 from ..config import Settings, get_settings
 from ..utils.http_errors import log_operation_error
 from ..utils.logger import get_logger
+from ..utils.text import strip_surrogates
 from .prompt_builder import PROFILE_OUTPUT_SCHEMA, PROFESSIONAL_TITLES_TAGLINE_RULES
 
 logger = get_logger(__name__)
@@ -126,7 +127,7 @@ def _generate_openai(prompt: str, settings: Settings, model_name: str) -> tuple[
                 "role": "system",
                 "content": "Return strict JSON only. Do not wrap in markdown.",
             },
-            {"role": "user", "content": prompt},
+            {"role": "user", "content": strip_surrogates(prompt)},
         ],
         temperature=0.3,
     )
@@ -152,7 +153,7 @@ def _generate_anthropic(prompt: str, settings: Settings, model_name: str) -> tup
         temperature=0.2,
         max_tokens=4000,
         system="Return strict JSON only. Do not use markdown code fences.",
-        messages=[{"role": "user", "content": prompt}],
+        messages=[{"role": "user", "content": strip_surrogates(prompt)}],
     )
     text_blocks = [b.text for b in response.content if hasattr(b, "text")]
     output_text = "\n".join(text_blocks)
@@ -286,7 +287,7 @@ def refine_generated_profile_json(
             model=resolved_model,
             input=[
                 {"role": "system", "content": "Return strict JSON only. Do not wrap in markdown."},
-                {"role": "user", "content": prompt},
+                {"role": "user", "content": strip_surrogates(prompt)},
             ],
             temperature=0.2,
         )
@@ -317,7 +318,7 @@ def refine_generated_profile_json(
             temperature=0.2,
             max_tokens=8192,
             system="Return strict JSON only. Do not use markdown code fences.",
-            messages=[{"role": "user", "content": prompt}],
+            messages=[{"role": "user", "content": strip_surrogates(prompt)}],
         )
         text_blocks = [b.text for b in response.content if hasattr(b, "text")]
         output_text = "\n".join(text_blocks)
@@ -425,7 +426,7 @@ def refine_profile_text(
                     "role": "system",
                     "content": "Return plain text only. Minimal edits; preserve structure and length unless asked.",
                 },
-                {"role": "user", "content": prompt},
+                {"role": "user", "content": strip_surrogates(prompt)},
             ],
             temperature=0.1,
         )
@@ -459,7 +460,7 @@ def refine_profile_text(
                 "Return plain text only. Make the smallest edit that satisfies the feedback; "
                 "keep the same paragraph breaks (two blocks if the input has two) and do not bloat length."
             ),
-            messages=[{"role": "user", "content": prompt}],
+            messages=[{"role": "user", "content": strip_surrogates(prompt)}],
         )
         text_blocks = [b.text for b in response.content if hasattr(b, "text")]
         out = "\n".join(text_blocks).strip()
