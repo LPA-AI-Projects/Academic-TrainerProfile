@@ -10,9 +10,11 @@ WORKDIR /app
 # Runtime packages:
 # - curl for healthcheck
 # - Playwright + Chromium dependencies for PDF rendering
+# - libatomic1: Playwright's bundled Node driver links against it (not in slim images)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
+    libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy only dependency manifest first for better layer caching.
